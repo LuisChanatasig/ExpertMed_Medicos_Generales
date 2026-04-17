@@ -1,0 +1,175 @@
+﻿@model IEnumerable<ExpertMed.Models.PatientDTO>
+@using Microsoft.AspNetCore.Http
+@{
+    ViewBag.Title = "Gestión de Pacientes";
+    ViewBag.pTitle = "Listado de Pacientes";
+    ViewBag.pageTitle = "Pacientes";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    
+    var successMessage = TempData["SuccessMessage"] as string;
+    var errorMessage = TempData["ErrorMessage"] as string;
+    var perfilId = ViewContext.HttpContext.Session.GetInt32("PerfilId");
+}
+
+@section styles {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.2.9/css/responsive.bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.2.2/css/buttons.dataTables.min.css">
+}
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-header d-flex align-items-center">
+                <h5 class="card-title mb-0 flex-grow-1">Pacientes Registrados</h5>
+                <div class="flex-shrink-0">
+                    <a href="@Url.Action("NewPatient", "Patient")" class="btn btn-primary btn-sm">
+                        <i class="mdi mdi-account-plus-outline align-middle me-1"></i> Registrar Paciente
+                    </a>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <table id="patients-table" class="table nowrap dt-responsive align-middle table-hover table-bordered" style="width:100%">
+                    <thead class="table-light">
+                        <tr>
+                            <th hidden>ID</th>
+                            <th>Código</th>
+                            @if (perfilId == 3 || perfilId == 1)
+                            {
+                                <th>Médico Asignado</th>
+                            }
+                            <th>Paciente</th>
+                            <th>Nro. Documento</th>
+                            <th>Email</th>
+                            <th>Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var patient in Model)
+                        {
+                            <tr>
+                                <td hidden>@patient.PatientId</td>
+                                <td class="fw-medium text-primary">@patient.PatientCode</td>
+                                @if (perfilId == 3 || perfilId == 1)
+                                {
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="mdi mdi-doctor fs-16 me-1 text-muted"></i>
+                                            @patient.DoctorFullname
+                                        </div>
+                                    </td>
+                                }
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="~/assets/images/svg/medicUsers.svg" alt="" class="avatar-xxs me-2 rounded-circle shadow-sm">
+                                        <div>
+                                            <h6 class="fs-13 mb-0">@patient.PatientFirstsurname @patient.PatientSecondlastname @patient.PatientFirstname</h6>
+                                            <small class="text-muted">@patient.NationalityName</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@patient.PatientDocumentNumber</td>
+                                <td>@patient.PatientEmail</td>
+                                <td class="text-center">
+                                    @if (patient.PatientStatus == 1)
+                                    {
+                                        <span class="badge bg-success-subtle text-success fs-11">Activo</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger fs-11">Inactivo</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <div class="dropdown">
+                                        <button class="btn btn-soft-secondary btn-sm dropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <i class="mdi mdi-dots-vertical"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li>
+                                                <a class="dropdown-item" href="@Url.Action("UpdatePatient", "Patient", new { id = patient.PatientId })">
+                                                    <i class="mdi mdi-account-edit-outline align-bottom me-2 text-muted"></i> Modificar / Agendar
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <form method="post" action="@Url.Action("ChangePatientStatus", "Patient")" class="d-inline">
+                                                    <input type="hidden" name="patientId" value="@patient.PatientId" />
+                                                    <input type="hidden" name="status" value="@(patient.PatientStatus == 1 ? 0 : 1)" />
+                                                    <button type="submit" class="dropdown-item">
+                                                        @if (patient.PatientStatus == 1)
+                                                        {
+                                                            <i class="mdi mdi-account-off-outline align-bottom me-2 text-muted"></i>
+                                                            @:<span>Desactivar</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <i class="mdi mdi-account-check-outline align-bottom me-2 text-muted"></i>
+                                                            @:<span>Activar</span>
+                                                        }
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
+
+    <script src="~/assets/js/app.js"></script>
+
+    <script>
+        $(document).ready(function () {
+        $('#patients-table').DataTable({
+        "language": {
+        "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/Spanish.json"
+        },
+        "pagingType": "full_numbers",
+        "order": [[0, "desc"]],
+        "drawCallback": function () {
+        $('.dataTables_paginate > .pagination').addClass('pagination-rounded');
+        }
+        });
+        });
+    </script>
+
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <script>
+            Swal.fire({
+            title: '¡Éxito!',
+            text: '@successMessage',
+            icon: 'success',
+            confirmButtonClass: 'btn btn-primary w-xs mt-2',
+            buttonsStyling: false
+            });
+        </script>
+    }
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <script>
+            Swal.fire({
+            title: 'Atención',
+            text: '@errorMessage',
+            icon: 'error',
+            confirmButtonClass: 'btn btn-danger w-xs mt-2',
+            buttonsStyling: false
+            });
+        </script>
+    }
+}

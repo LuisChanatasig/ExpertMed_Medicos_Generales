@@ -1,0 +1,320 @@
+﻿@model NewUserViewModel
+@{
+    ViewBag.Title = "Actualizar Usuario";
+    ViewBag.pTitle = "Actualizar Usuario";
+    ViewBag.pageTitle = "Usuarios";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var successMessage = TempData["SuccessMessage"] as string;
+    var errorMessage = TempData["ErrorMessage"] as string;
+
+    // --- MEJORA: Lógica robusta para imagen por defecto ---
+    // 1. Verificamos si existe la cadena Base64
+    // 2. Si no existe, usamos un SVG o JPG genérico de la carpeta assets
+    string fotoPerfilSrc = !string.IsNullOrEmpty(Model.User.ProfilePhoto64)
+        ? Model.User.ProfilePhoto64
+        : Url.Content("~/assets/images/users/multi-user.jpg");
+}
+
+@section styles {
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+}
+
+<div class="position-relative mx-n4 mt-n4">
+    <div class="profile-wid-bg profile-setting-img">
+        <img src="~/assets/images/auth-one-bg.jpg" class="profile-wid-img" alt="">
+        <div class="overlay-content">
+            <div class="text-end p-3">
+                <div class="p-0 ms-auto rounded-circle profile-photo-edit">
+                    <h1 class="cabeceras"> <i class="mdi mdi-account-edit-outline"></i> MODIFICAR USUARIO</h1>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <form asp-action="UpdateUserMethod" asp-controller="Users" method="POST" class="row g-3 needs-validation" novalidate enctype="multipart/form-data">
+        <input asp-for="User.UserId" id="id" name="id" hidden />
+
+        <div class="col-xxl-3">
+            <div class="card mt-n5">
+                <div class="card-body p-4 text-center">
+                    <div class="profile-user position-relative d-inline-block mx-auto mb-4">
+                        @* La imagen cargará la foto del usuario o la genérica definida arriba *@
+                        <img src="@fotoPerfilSrc" id="user-img-preview"
+                             class="rounded-circle avatar-xl img-thumbnail user-profile-image"
+                             alt="user-profile"
+                             onerror="this.onerror=null;this.src='@Url.Content("~/assets/images/users/multi-user.jpg")';">
+                        
+                        <div class="avatar-xs p-0 rounded-circle profile-photo-edit">
+                            <input type="file" class="profile-img-file-input" id="profile-img-file-input" name="ProfilePhoto" accept="image/*">
+                            <label for="profile-img-file-input" class="profile-photo-edit avatar-xs">
+                                <span class="avatar-title rounded-circle bg-light text-body">
+                                    <i class="mdi mdi-camera"></i>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                    <h5 class="fs-16 mb-1">Foto de Perfil</h5>
+                    <p class="text-muted mb-0">Imagen actual del usuario</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xxl-9">
+            <div class="card mt-xxl-n5">
+                <div class="card-body p-4">
+                    <div class="tab-content">
+                        <div class="tab-pane active" id="personalDetails" role="tabpanel">
+                            <div class="row">
+                                
+                                @* --- SECCIÓN DE PERFIL Y MÉDICOS --- *@
+                                <div class="col-lg-4 mb-3">
+                                    <label for="profileSelect" class="form-label">Perfil de Usuario</label>
+                                    <select class="form-control" id="profileSelect" name="UserProfileid" asp-for="User.ProfileId" data-choices required>
+                                        <option value="">Seleccione...</option>
+                                        @foreach (var profile in Model.Profiles)
+                                        {
+                                            <option value="@profile.ProfileId">@profile.ProfileName</option>
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="col-lg-8 mb-3" id="doctorSelectContainer" style="display: none;">
+                                    <label for="doctorSelect" class="form-label">Asignación de Doctores (Para Asistentes)</label>
+                                    <select class="form-control" id="doctorSelect" data-choices data-choices-removeItem multiple>
+                                        @if (Model.User.Doctors != null)
+                                        {
+                                            @foreach (var assignedDoctor in Model.User.Doctors)
+                                            {
+                                                <option value="@assignedDoctor.DoctorId" selected>
+                                                    Dr(a): @assignedDoctor.DoctorNames @assignedDoctor.DoctorSurnames (@assignedDoctor.DoctorSpecialtyName)
+                                                </option>
+                                            }
+                                        }
+                                        @foreach (var availableDoctor in Model.Users)
+                                        {
+                                            @if (Model.User.Doctors == null || !Model.User.Doctors.Any(d => d.DoctorId == availableDoctor.UsersId))
+                                            {
+                                                <option value="@availableDoctor.UsersId">
+                                                    Dr(a): @availableDoctor.UsersNames @availableDoctor.UsersSurcenames (@availableDoctor.UsersSpeciality?.SpecialityName)
+                                                </option>
+                                            }
+                                        }
+                                    </select>
+                                    <input type="hidden" id="selectedDoctorIds" name="selectedDoctorIds">
+                                </div>
+
+                                <div class="divider-with-text"><span>Datos Personales</span></div>
+
+                                <div class="col-lg-4 mb-3">
+                                    <label class="form-label">Nro. Documento</label>
+                                    <input type="text" class="form-control" value="@Model.User.DocumentNumber" name="UserDocumentNumber" required>
+                                    <div class="invalid-feedback">Campo requerido.</div>
+                                </div>
+
+                                <div class="col-lg-4 mb-3">
+                                    <label class="form-label">Nombres</label>
+                                    <input type="text" class="form-control" value="@Model.User.Names" name="UserNames" required>
+                                </div>
+
+                                <div class="col-lg-4 mb-3">
+                                    <label class="form-label">Apellidos</label>
+                                    <input type="text" class="form-control" value="@Model.User.Surnames" name="UserSurnames" required>
+                                </div>
+
+                                <div class="col-lg-12 mb-3">
+                                    <label class="form-label">Dirección</label>
+                                    <div class="input-group">
+                                        <input type="text" id="addressInput" class="form-control" value="@Model.User.Address" name="UserAddress" required>
+                                        <button class="btn btn-outline-success" type="button" id="mapButton"><i class="mdi mdi-map-marker"></i></button>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-3 mb-3">
+                                    <label class="form-label">Cod. Senecyt</label>
+                                    <input type="text" class="form-control" value="@Model.User.SenecytCode" name="UserSenecytcode" required>
+                                </div>
+
+                                <div class="col-lg-3 mb-3">
+                                    <label class="form-label">Teléfono</label>
+                                    <input type="text" class="form-control" value="@Model.User.Phone" name="UserPhone" required>
+                                </div>
+
+                                <div class="col-lg-3 mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" value="@Model.User.Email" name="UserEmail" required>
+                                </div>
+
+                                <div class="col-lg-3 mb-3">
+                                    <label class="form-label">Especialidad</label>
+                                    <select class="form-control" asp-for="User.UserSpecialtyid" name="UserSpecialtyid" data-choices required>
+                                        @foreach (var spec in Model.Specialties)
+                                        {
+                                            <option value="@spec.SpecialityId">@spec.SpecialityName</option>
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="divider-with-text"><span>Acceso y Ubicación</span></div>
+
+                                <div class="col-lg-4 mb-3">
+                                    <label class="form-label">Usuario (Login)</label>
+                                    <input type="text" class="form-control" value="@Model.User.Login" name="UserLogin" required>
+                                </div>
+
+                                <div class="col-lg-4 mb-3">
+                                    <label class="form-label">Contraseña</label>
+                                    <input type="password" class="form-control" value="@Model.User.Password" name="UserPassword" required>
+                                </div>
+
+                                <div class="col-lg-4 mb-3">
+                                    <label class="form-label">País</label>
+                                    <select class="form-control" asp-for="User.UserCountryid" name="UserCountryid" data-choices required>
+                                        @foreach (var country in Model.Countries)
+                                        {
+                                            <option value="@country.CountryId">@country.CountryNationality</option>
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="divider-with-text"><span>Configuración TAXO & Horarios</span></div>
+
+                                <div class="col-lg-6 mb-3">
+                                    <label class="form-label">Establecimiento</label>
+                                    <select class="form-control" asp-for="User.UserEstablishmentid" name="UserEstablishmentid" data-choices required>
+                                        @foreach (var est in Model.Establishments)
+                                        {
+                                            <option value="@est.EstablishmentId">@est.EstablishmentName</option>
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="col-lg-3 mb-3">
+                                    <label class="form-label">IVA (%)</label>
+                                    <select class="form-control" asp-for="User.UserVatpercentageid" name="UserVatpercentageid" data-choices required>
+                                        @foreach (var vat in Model.VatBillings)
+                                        {
+                                            <option value="@vat.VatbillingId">@vat.VatbillingPercentage%</option>
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="col-lg-3 mb-3">
+                                    <label class="form-label">Intervalo Cita (Min)</label>
+                                    <input type="number" class="form-control" value="@Model.User.AppointmentInterval" name="AppointmentInterval" required>
+                                </div>
+
+                                <div class="col-lg-6 mb-3">
+                                    <label class="form-label">X-KEY TAXO</label>
+                                    <input type="text" class="form-control" value="@Model.User.XKeyTaxo" name="UserXkeytaxo" required>
+                                </div>
+
+                                <div class="col-lg-6 mb-3">
+                                    <label class="form-label">X-PASS TAXO</label>
+                                    <input type="text" class="form-control" value="@Model.User.XPassTaxo" name="UserXpasstaxo" required>
+                                </div>
+
+                                <div class="col-lg-6 mb-3">
+                                    <label class="form-label">Hora Inicio</label>
+                                    <input class="form-control" type="time" value="@Model.User.StartTime" name="StartTime" required>
+                                </div>
+
+                                <div class="col-lg-6 mb-3">
+                                    <label class="form-label">Hora Fin</label>
+                                    <input class="form-control" type="time" value="@Model.User.EndTime" name="EndTime" required>
+                                </div>
+
+                                <div class="col-lg-12 mb-4">
+                                    <label class="form-label">Descripción Profesional</label>
+                                    <textarea class="form-control" asp-for="User.UserDescription" name="UserDescription" rows="3" required></textarea>
+                                </div>
+
+                                <div class="col-lg-12 text-end">
+                                    <div class="hstack gap-2 justify-content-end">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="mdi mdi-content-save-edit"></i> Actualizar Usuario
+                                        </button>
+                                        <a href="@Url.Action("UserList", "Users")" class="btn btn-soft-secondary">
+                                            <i class="mdi mdi-arrow-left"></i> Cancelar
+                                        </a>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+        const profileSelect = document.getElementById("profileSelect");
+        const doctorSelectContainer = document.getElementById("doctorSelectContainer");
+        const doctorSelect = document.getElementById('doctorSelect');
+        const selectedDoctorIdsInput = document.getElementById('selectedDoctorIds');
+        const imgInput = document.getElementById('profile-img-file-input');
+        const imgPreview = document.getElementById('user-img-preview');
+
+        // 1. Preview dinámico al elegir archivo
+        imgInput.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => imgPreview.src = e.target.result;
+        reader.readAsDataURL(this.files[0]);
+        }
+        });
+
+        // 2. Control de visibilidad para Asistentes
+        function updateDoctorSelectContainer() {
+        doctorSelectContainer.style.display = (profileSelect.value === "3") ? "block" : "none";
+        }
+
+        // 3. Empaquetado de IDs para el controlador
+        function updateSelectedDoctorIds() {
+        const selectedOptions = Array.from(doctorSelect.selectedOptions).map(option => option.value);
+        selectedDoctorIdsInput.value = selectedOptions.join(',');
+        }
+
+        profileSelect.addEventListener("change", updateDoctorSelectContainer);
+        doctorSelect.addEventListener('change', updateSelectedDoctorIds);
+
+        // Inicialización
+        updateDoctorSelectContainer();
+        updateSelectedDoctorIds();
+
+        // 4. Validación nativa de Velzon (Bootstrap)
+        const forms = document.querySelectorAll('.needs-validation');
+        Array.prototype.slice.call(forms).forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+        if (!form.checkValidity()) {
+        event.preventDefault();
+        event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+        }, false);
+        });
+        });
+    </script>
+
+    @if (!string.IsNullOrEmpty(successMessage) || !string.IsNullOrEmpty(errorMessage))
+    {
+        <script>
+            Swal.fire({
+            title: '@(string.IsNullOrEmpty(successMessage) ? "Atención" : "¡Éxito!")',
+            text: '@Html.Raw(string.IsNullOrEmpty(successMessage) ? errorMessage : successMessage)',
+            icon: '@(string.IsNullOrEmpty(successMessage) ? "error" : "success")',
+            confirmButtonClass: 'btn btn-primary w-xs mt-2',
+            buttonsStyling: false
+            });
+        </script>
+    }
+}

@@ -1,0 +1,173 @@
+﻿@{
+    ViewData["Title"] = "Crear Establecimiento";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var successMessage = TempData["SuccessMessage"] as string;
+    var errorMessage = TempData["ErrorMessage"] as string;
+}
+
+@section styles {
+    <style>
+        .profile-setting-img { height: 100px; object-fit: cover; }
+        .cabeceras { color: white; text-shadow: 1px 1px 4px rgba(0,0,0,0.5); font-weight: 700; }
+        .divider-with-text { display: flex; align-items: center; text-align: center; margin: 20px 0; color: #878a99; }
+        .divider-with-text::before, .divider-with-text::after { content: ''; flex: 1; border-bottom: 1px solid #e9ebec; }
+        .divider-with-text span { padding: 0 10px; font-weight: 500; text-transform: uppercase; font-size: 11px; }
+    </style>
+}
+
+<div class="position-relative mx-n4 mt-n4">
+    <div class="profile-wid-bg profile-setting-img">
+        <img src="~/assets/images/auth-one-bg.jpg" class="profile-wid-img" alt="">
+        <div class="overlay-content d-flex align-items-center p-4">
+            <h1 class="cabeceras mb-0"> <i class="mdi mdi-office-building-plus-outline me-2"></i>NUEVO ESTABLECIMIENTO</h1>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xxl-12">
+        <div class="card mt-n5">
+            <div class="card-body p-4">
+                <form id="createEstablishmentForm" method="post" enctype="multipart/form-data" 
+                      asp-controller="Establishment" asp-action="CreateEstablishment" class="needs-validation" novalidate>
+                    
+                    <div class="row">
+                        <div class="divider-with-text"><span>Información General</span></div>
+                        
+                        <div class="col-lg-6 mb-3">
+                            <label for="name" class="form-label">Nombre del Establecimiento <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="name" name="Name" placeholder="Ej: Clínica Central" required>
+                            <div class="invalid-feedback">Por favor, ingrese el nombre.</div>
+                        </div>
+
+                        <div class="col-lg-6 mb-3">
+                            <label for="address" class="form-label">Dirección Completa</label>
+                            <input type="text" class="form-control" id="address" name="Address" placeholder="Calle principal y secundaria">
+                        </div>
+
+                        <div class="divider-with-text"><span>Parámetros de Facturación</span></div>
+
+                        <div class="col-lg-4 mb-3">
+                            <label for="emissionPoint" class="form-label">Punto de Emisión</label>
+                            <input type="text" class="form-control" id="emissionPoint" name="EmissionPoint" maxlength="4" placeholder="001">
+                        </div>
+
+                        <div class="col-lg-4 mb-3">
+                            <label for="pointOfSale" class="form-label">Punto de Venta</label>
+                            <input type="text" class="form-control" id="pointOfSale" name="PointOfSale" maxlength="4" placeholder="001">
+                        </div>
+
+                        <div class="col-lg-4 mb-3">
+                            <label for="sequentialBilling" class="form-label">Secuencial de Facturación</label>
+                            <input type="number" class="form-control" id="sequentialBilling" name="SequentialBilling" placeholder="1">
+                        </div>
+
+                        <div class="divider-with-text"><span>Imagen y Logo</span></div>
+
+                        <div class="col-lg-6 mb-3">
+                            <label for="logo" class="form-label">Logo Institucional</label>
+                            <input type="file" class="form-control" id="logo" name="Logo" accept="image/*">
+                            <small class="text-muted">Máximo 2MB. Formatos: JPG, PNG.</small>
+                            <div id="logoPreviewContainer" class="mt-3 d-none">
+                                <p class="text-muted fs-12 mb-1">Vista previa del logo:</p>
+                                <div id="logoPreview"></div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-12 mt-4 text-end">
+                            <div class="hstack gap-2 justify-content-end">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="mdi mdi-content-save-outline me-1"></i> Guardar Establecimiento
+                                </button>
+                                <a href="javascript:history.back()" class="btn btn-soft-secondary">
+                                    <i class="mdi mdi-close me-1"></i> Cancelar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                
+                <div id="responseMessage" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="~/assets/js/app.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Validación de Bootstrap
+            const form = document.getElementById('createEstablishmentForm');
+            form.addEventListener('submit', function (event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+
+            // Preview de Logo con validaciones
+            $("#logo").on("change", function () {
+                const file = this.files[0];
+                const $previewContainer = $("#logoPreviewContainer");
+                const $preview = $("#logoPreview");
+                
+                if (!file) {
+                    $previewContainer.addClass("d-none");
+                    $preview.html("");
+                    return;
+                }
+
+                if (!file.type.startsWith("image/")) {
+                    Swal.fire('Error', 'Solo se permiten archivos de imagen.', 'error');
+                    this.value = "";
+                    return;
+                }
+
+                if (file.size > 2 * 1024 * 1024) {
+                    Swal.fire('Error', 'El tamaño máximo del logo es 2MB.', 'error');
+                    this.value = "";
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    $previewContainer.removeClass("d-none");
+                    $preview.html(
+                        `<img src="${e.target.result}" class="img-thumbnail" style="max-height:100px; border-radius: 8px;">`
+                    );
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+    </script>
+
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <script>
+            Swal.fire({
+                title: '¡Éxito!',
+                text: '@successMessage',
+                icon: 'success',
+                confirmButtonClass: 'btn btn-primary w-xs mt-2',
+                buttonsStyling: false
+            });
+        </script>
+    }
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <script>
+            Swal.fire({
+                title: 'Error',
+                text: '@errorMessage',
+                icon: 'error',
+                confirmButtonClass: 'btn btn-danger w-xs mt-2',
+                buttonsStyling: false
+            });
+        </script>
+    }
+}

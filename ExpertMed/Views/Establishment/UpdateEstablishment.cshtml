@@ -1,0 +1,199 @@
+﻿@model ExpertMed.Models.EstablishmentDto
+
+@{
+    var isEdit = Model != null && Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Actualizar Establecimiento" : "Crear Establecimiento";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var successMessage = TempData["SuccessMessage"] as string;
+    var errorMessage = TempData["ErrorMessage"] as string;
+
+    // Lógica para el logo actual
+    string logoSrc = (Model?.Logo != null && Model.Logo.Length > 0)
+        ? $"data:image/png;base64,{Convert.ToBase64String(Model.Logo)}"
+        : "";
+}
+
+@section styles {
+    <style>
+        .profile-setting-img { height: 120px; object-fit: cover; }
+        .cabeceras { color: white; text-shadow: 1px 1px 4px rgba(0,0,0,0.5); font-weight: 700; }
+        .divider-with-text { display: flex; align-items: center; text-align: center; margin: 20px 0; color: #878a99; }
+        .divider-with-text::before, .divider-with-text::after { content: ''; flex: 1; border-bottom: 1px solid #e9ebec; }
+        .divider-with-text span { padding: 0 10px; font-weight: 500; text-transform: uppercase; font-size: 11px; }
+    </style>
+}
+
+<div class="position-relative mx-n4 mt-n4">
+    <div class="profile-wid-bg profile-setting-img">
+        <img src="~/assets/images/auth-one-bg.jpg" class="profile-wid-img" alt="">
+        <div class="overlay-content d-flex align-items-center p-4">
+            <h1 class="cabeceras mb-0"> 
+                <i class="mdi @(isEdit ? "mdi-office-building-marker-outline" : "mdi-office-building-plus-outline") me-2"></i>
+                @ViewData["Title"]
+            </h1>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xxl-12">
+        <div class="card mt-n5">
+            <div class="card-body p-4">
+                <form id="establishmentForm" method="post" enctype="multipart/form-data"
+                      asp-controller="Establishment"
+                      asp-action="@(isEdit ? "UpdateEstablishment" : "CreateEstablishment")"
+                      class="needs-validation" novalidate>
+
+                    @if (isEdit)
+                    {
+                        <input type="hidden" name="EstablishmentId" value="@Model.Id" />
+                    }
+
+                    <div class="row">
+                        <div class="divider-with-text"><span>Información Principal</span></div>
+
+                        <div class="col-lg-6 mb-3">
+                            <label for="name" class="form-label">Nombre del Establecimiento <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="name" name="Name" value="@Model?.Name" placeholder="Nombre de la clínica o local" required />
+                            <div class="invalid-feedback">El nombre es obligatorio.</div>
+                        </div>
+
+                        <div class="col-lg-6 mb-3">
+                            <label for="address" class="form-label">Dirección</label>
+                            <input type="text" class="form-control" id="address" name="Address" value="@Model?.Address" placeholder="Dirección física" />
+                        </div>
+
+                        <div class="divider-with-text"><span>Configuración Tributaria</span></div>
+
+                        <div class="col-lg-4 mb-3">
+                            <label for="emissionPoint" class="form-label">Punto de Emisión</label>
+                            <input type="text" class="form-control" id="emissionPoint" name="EmissionPoint" maxlength="4" value="@Model?.EmissionPoint" placeholder="001" />
+                        </div>
+
+                        <div class="col-lg-4 mb-3">
+                            <label for="pointOfSale" class="form-label">Punto de Venta</label>
+                            <input type="text" class="form-control" id="pointOfSale" name="PointOfSale" maxlength="4" value="@Model?.PointOfSale" placeholder="001" />
+                        </div>
+
+                        <div class="col-lg-4 mb-3">
+                            <label for="sequentialBilling" class="form-label">Secuencial de Facturación</label>
+                            <input type="number" class="form-control" id="sequentialBilling" name="SequentialBilling" value="@Model?.SequentialBilling" placeholder="1" />
+                        </div>
+
+                        <div class="divider-with-text"><span>Identidad Visual (Logo)</span></div>
+
+                        <div class="col-lg-12 mb-3">
+                            <div class="d-flex align-items-start gap-4">
+                                <div class="profile-user position-relative d-inline-block mx-auto mb-2">
+                                    <div id="logoPreview">
+                                        @if (!string.IsNullOrEmpty(logoSrc))
+                                        {
+                                            <img src="@logoSrc" class="rounded shadow-sm img-thumbnail" style="max-height: 120px;" alt="Logo" />
+                                        }
+                                        else
+                                        {
+                                            <div class="bg-light d-flex align-items-center justify-content-center rounded" style="width: 120px; height: 120px;">
+                                                <i class="mdi mdi-image-off-outline fs-24 text-muted"></i>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <label for="logo" class="form-label">@(isEdit ? "Cambiar logo" : "Subir logo")</label>
+                                    <input type="file" class="form-control" id="logo" name="Logo" accept="image/*" />
+                                    <p class="text-muted mt-2 fs-12">Tamaño máximo recomendado: 2MB. Formatos sugeridos: PNG, JPG.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-12 mt-4 text-end">
+                            <div class="hstack gap-2 justify-content-end">
+                                <a href="@Url.Action("ListEstablishment", "Establishment")" class="btn btn-soft-secondary">
+                                    <i class="mdi mdi-arrow-left me-1"></i> Regresar
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="mdi @(isEdit ? "mdi-content-save-edit-outline" : "mdi-content-save-outline") me-1"></i>
+                                    @(isEdit ? "Actualizar Establecimiento" : "Crear Establecimiento")
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="~/assets/js/app.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Validación nativa de Bootstrap
+            const form = document.getElementById('establishmentForm');
+            form.addEventListener('submit', function (event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+
+            // Preview dinámico del logo
+            $("#logo").on("change", function () {
+                const file = this.files[0];
+                const $preview = $("#logoPreview");
+
+                if (!file) return;
+
+                if (!file.type.startsWith("image/")) {
+                    Swal.fire('Error', 'Solo se permiten archivos de imagen.', 'error');
+                    this.value = "";
+                    return;
+                }
+
+                if (file.size > 2 * 1024 * 1024) {
+                    Swal.fire('Error', 'El tamaño máximo del logo es 2MB.', 'error');
+                    this.value = "";
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    $preview.html(
+                        `<img src="${e.target.result}" class="rounded shadow-sm img-thumbnail animate__animated animate__fadeIn" style="max-height: 120px;">`
+                    );
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+    </script>
+
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <script>
+            Swal.fire({
+                title: '¡Éxito!',
+                text: '@successMessage',
+                icon: 'success',
+                confirmButtonClass: 'btn btn-primary w-xs mt-2',
+                buttonsStyling: false,
+                timer: 3000
+            });
+        </script>
+    }
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <script>
+            Swal.fire({
+                title: 'Error',
+                text: '@errorMessage',
+                icon: 'error',
+                confirmButtonClass: 'btn btn-danger w-xs mt-2',
+                buttonsStyling: false
+            });
+        </script>
+    }
+}

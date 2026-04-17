@@ -1,0 +1,277 @@
+﻿@using Microsoft.AspNetCore.Http
+@model NewPatientViewModel
+@{
+    ViewBag.Title = "Crear Paciente";
+    ViewBag.pTitle = "Pacientes";
+    ViewBag.pageTitle = "Registro";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var successMessage = TempData["SuccessMessage"] as string;
+    var errorMessage = TempData["ErrorMessage"] as string;
+
+    var usuarioId = ViewContext.HttpContext.Session.GetInt32("UsuarioId");
+    var perfilId = ViewContext.HttpContext.Session.GetInt32("PerfilId");
+}
+
+@section styles {
+    <style>
+        .profile-setting-img { height: 130px; object-fit: cover; }
+        .cabeceras { color: white; text-shadow: 1px 1px 4px rgba(0,0,0,0.5); font-weight: 700; }
+        .divider-with-text { display: flex; align-items: center; text-align: center; margin: 25px 0 15px; color: #495057; font-weight: 600; }
+        .divider-with-text::before, .divider-with-text::after { content: ''; flex: 1; border-bottom: 1px solid #e9ebec; }
+        .divider-with-text span { padding: 0 15px; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }
+        .camp { font-size: 0.8rem; color: #f06548; margin-bottom: 1rem; display: block; }
+    </style>
+}
+
+<div class="position-relative mx-n4 mt-n4">
+    <div class="profile-wid-bg profile-setting-img">
+        <img src="~/assets/images/auth-one-bg.jpg" class="profile-wid-img" alt="">
+        <div class="overlay-content d-flex align-items-center p-4">
+            <h1 class="cabeceras mb-0"> <i class="mdi mdi-account-plus-outline me-2"></i>REGISTRAR NUEVO PACIENTE</h1>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <form asp-action="NewPatient" asp-controller="Patient" method="POST" class="row g-3 needs-validation" novalidate enctype="multipart/form-data">
+        @* Inputs ocultos de auditoría *@
+        <input type="hidden" name="PatientCode" value="@(Model.Patient?.PatientCode ?? "AUTO")" />
+        <input type="hidden" name="PatientCreationuser" value="@usuarioId" />
+        <input type="hidden" name="PatientModificationuser" value="@usuarioId" />
+
+        <div class="col-xxl-12">
+            <div class="card mt-n5">
+                <div class="card-body p-4">
+                    <span class="camp">* Campos obligatorios</span>
+
+                    <div class="row">
+                        @* --- SECCIÓN ASIGNACIÓN --- *@
+                        @if (perfilId == 3 || perfilId == 1)
+                        {
+                            <div class="divider-with-text"><span>Asignación Médica</span></div>
+                            <div class="col-lg-4 mb-3">
+                                <label for="doctorsSelect" class="form-label">Médico Asignado *</label>
+                                <select class="form-control" id="doctorsSelect" name="doctorUserId" data-choices required>
+                                    <option value="">Seleccione un médico</option>
+                                    @foreach (var doctor in Model.Users)
+                                    {
+                                        @* Lógica para mantener selección de médico *@
+                                        <option value="@doctor.UsersId">Dr(a): @doctor.UsersNames @doctor.UsersSurcenames</option>
+                                    }
+                                </select>
+                                <div class="invalid-feedback">Debe asignar un médico al paciente.</div>
+                            </div>
+                            <div class="col-lg-8"></div>
+                        }
+
+                        @* --- DATOS PERSONALES --- *@
+                        <div class="divider-with-text">
+                            <span><i class="mdi mdi-account-card-details-outline me-1"></i> Datos personales</span>
+                        </div>
+
+                        <div class="col-lg-3 mb-3">
+                            <label class="form-label">Primer Apellido *</label>
+                            <input type="text" class="form-control" name="PatientFirstsurname" value="@Model.Patient?.PatientFirstsurname" placeholder="Apellido paterno" required>
+                        </div>
+
+                        <div class="col-lg-3 mb-3">
+                            <label class="form-label">Segundo Apellido</label>
+                            <input type="text" class="form-control" name="PatientSecondlastname" value="@Model.Patient?.PatientSecondlastname" placeholder="Apellido materno">
+                        </div>
+
+                        <div class="col-lg-3 mb-3">
+                            <label class="form-label">Primer Nombre *</label>
+                            <input type="text" class="form-control" name="PatientFirstname" value="@Model.Patient?.PatientFirstname" placeholder="Nombres" required>
+                        </div>
+
+                        <div class="col-lg-3 mb-3">
+                            <label class="form-label">Segundo Nombre</label>
+                            <input type="text" class="form-control" name="PatientMiddlename" value="@Model.Patient?.PatientMiddlename" placeholder="Nombres adicionales">
+                        </div>
+
+                        <div class="col-lg-3 mb-3">
+                            <label class="form-label">Tipo de documento *</label>
+                            <select class="form-control" name="PatientDocumenttype" asp-for="Patient.PatientDocumenttype" data-choices required>
+                                @foreach (var dt in Model.DocumentTypes)
+                                {
+                                    <option value="@dt.CatalogId">@dt.CatalogName</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-lg-3 mb-3">
+                            <label class="form-label">Nro. Documento *</label>
+                            <input type="text" class="form-control" name="PatientDocumentnumber" value="@Model.Patient?.PatientDocumentnumber" placeholder="Ej: 1755..." required>
+                        </div>
+
+                        <div class="col-lg-3 mb-3">
+                            <label class="form-label">Tipo de Sangre</label>
+                            <select class="form-control" name="PatientBloodtype" asp-for="Patient.PatientBloodtype" data-choices>
+                                <option value="">Seleccione...</option>
+                                @foreach (var bt in Model.BloodTypes)
+                                {
+                                    <option value="@bt.CatalogId">@bt.CatalogName</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-lg-3 mb-3">
+                            <label class="form-label">¿Es donante?</label>
+                            <select class="form-control" name="PatientDonor" asp-for="Patient.PatientDonor" data-choices>
+                                <option value="No">No</option>
+                                <option value="Sí">Sí</option>
+                            </select>
+                        </div>
+
+                        <div class="col-lg-3 mb-3">
+                            <label class="form-label">Fecha de nacimiento *</label>
+                            <input type="date" class="form-control" id="birhdate" name="PatientBirthdate" value="@(Model.Patient?.PatientBirthdate.HasValue == true ? Model.Patient.PatientBirthdate.Value.ToString("yyyy-MM-dd") : "")" required>
+                        </div>
+
+                        <div class="col-lg-1 mb-3">
+                            <label class="form-label">Edad</label>
+                            <input type="number" class="form-control bg-light" id="agePatient" name="PatientAge" value="@Model.Patient?.PatientAge" readonly>
+                        </div>
+
+                        <div class="col-lg-2 mb-3">
+                            <label class="form-label">Género</label>
+                            <select class="form-control" name="PatientGender" asp-for="Patient.PatientGender" data-choices>
+                                @foreach (var gt in Model.GenderTypes)
+                                {
+                                    <option value="@gt.CatalogId">@gt.CatalogName</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-lg-3 mb-3">
+                            <label class="form-label">Estado Civil</label>
+                            <select class="form-control" name="PatientMaritalstatus" asp-for="Patient.PatientMaritalstatus" data-choices>
+                                @foreach (var ct in Model.CivilTypes)
+                                {
+                                    <option value="@ct.CatalogId">@ct.CatalogName</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-lg-3 mb-3">
+                            <label class="form-label">Profesión / Ocupación</label>
+                            <select class="form-control" name="PatientVocationalTraining" asp-for="Patient.PatientVocationalTraining" data-choices>
+                                @foreach (var pt in Model.ProfessionalTrainingTypes)
+                                {
+                                    <option value="@pt.CatalogId">@pt.CatalogName</option>
+                                }
+                            </select>
+                        </div>
+
+                        @* --- CONTACTO Y UBICACIÓN --- *@
+                        <div class="divider-with-text"><span><i class="mdi mdi-phone-outline me-1"></i> Contacto y ubicación</span></div>
+
+                        <div class="col-lg-3 mb-3">
+                            <label class="form-label">Nacionalidad</label>
+                            <select class="form-control" name="PatientNationality" asp-for="Patient.PatientNationality" data-choices>
+                                @foreach (var count in Model.Countries)
+                                {
+                                    <option value="@count.CountryId">@count.CountryNationality</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-lg-3 mb-3">
+                            <label class="form-label">Provincia</label>
+                            <select class="form-control" name="PatientProvince" asp-for="Patient.PatientProvince" data-choices>
+                                @foreach (var prov in Model.Provinces)
+                                {
+                                    <option value="@prov.ProvinceId">@prov.ProvinceName</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-lg-6 mb-3">
+                            <label class="form-label">Email *</label>
+                            <input type="email" class="form-control" name="PatientEmail" value="@Model.Patient?.PatientEmail" placeholder="correo@ejemplo.com" required>
+                        </div>
+
+                        <div class="col-lg-12 mb-3">
+                            <label class="form-label">Dirección Domiciliaria *</label>
+                            <div class="input-group">
+                                <input type="text" id="addressInput" class="form-control" name="PatientAddress" value="@Model.Patient?.PatientAddress" placeholder="Calle, Nro, Intersección" required>
+                                <button class="btn btn-outline-success" type="button" id="mapButton"><i class="mdi mdi-map-marker"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4 mb-3">
+                            <label class="form-label">Teléfono Fijo</label>
+                            <input type="text" class="form-control" name="PatientLandlinePhone" value="@Model.Patient?.PatientLandlinePhone">
+                        </div>
+
+                        <div class="col-lg-4 mb-3">
+                            <label class="form-label">Número de Celular</label>
+                            <input type="text" class="form-control" name="PatientCellularPhone" value="@Model.Patient?.PatientCellularPhone">
+                        </div>
+
+                        <div class="col-lg-4 mb-3">
+                            <label class="form-label">Tipo de Seguro *</label>
+                            <select class="form-control" name="PatientHealtInsurance" asp-for="Patient.PatientHealtInsurance" data-choices required>
+                                @foreach (var hi in Model.SureHealthTypes)
+                                {
+                                    <option value="@hi.CatalogId">@hi.CatalogName</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-lg-12 mt-4 text-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="mdi mdi-content-save-outline me-1"></i> Registrar Paciente
+                            </button>
+                            <a href="@Url.Action("PatientList", "Patient")" class="btn btn-soft-secondary">Cancelar</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="~/assets/js/app.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const birthInput = document.getElementById('birhdate');
+            const ageInput = document.getElementById('agePatient');
+
+            birthInput.addEventListener('change', function () {
+                if (!this.value) return;
+                const birthDate = new Date(this.value);
+                const today = new Date();
+                let age = today.getFullYear() - birthDate.getFullYear();
+                if (today.getMonth() < birthDate.getMonth() || (today.getMonth() === birthDate.getMonth() && today.getDate() < birthDate.getDate())) {
+                    age--;
+                }
+                ageInput.value = age >= 0 ? age : 0;
+            });
+
+            // Validación Bootstrap
+            const forms = document.querySelectorAll('.needs-validation');
+            Array.prototype.slice.call(forms).forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        });
+    </script>
+
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <script>Swal.fire({ title: '¡Éxito!', text: '@successMessage', icon: 'success', confirmButtonClass: 'btn btn-primary w-xs mt-2', buttonsStyling: false });</script>
+    }
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <script>Swal.fire({ title: 'Error', text: '@errorMessage', icon: 'error', confirmButtonClass: 'btn btn-danger w-xs mt-2', buttonsStyling: false });</script>
+    }
+}

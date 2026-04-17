@@ -1,0 +1,333 @@
+﻿@model NewUserViewModel
+@{
+    ViewBag.Title = "Crear Usuario";
+    ViewBag.pTitle = "Crear Usuario";
+    ViewBag.pageTitle = "Usuarios";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    
+    var successMessage = TempData["SuccessMessage"] as string;
+    var errorMessage = TempData["ErrorMessage"] as string;
+}
+
+@section styles {
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+}
+
+<div class="position-relative mx-n4 mt-n4">
+    <div class="profile-wid-bg profile-setting-img">
+        <img src="~/assets/images/auth-one-bg.jpg" class="profile-wid-img" alt="">
+        <div class="overlay-content">
+            <div class="text-end p-3">
+                <div class="p-0 ms-auto rounded-circle profile-photo-edit">
+                    <h1 class="cabeceras"> <i class="mdi mdi-form-select"></i> REGISTRAR NUEVO USUARIO</h1>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <form asp-action="NewUser" asp-controller="Users" method="POST" class="row g-3 needs-validation" novalidate enctype="multipart/form-data">
+        
+        <div class="col-xxl-3">
+            <div class="card mt-n5">
+                <div class="card-body p-4">
+                    <div class="text-center">
+                        <div class="profile-user position-relative d-inline-block mx-auto mb-4">
+                            <img src="~/assets/images/users/multi-user.jpg" id="user-img-preview" class="rounded-circle avatar-xl img-thumbnail user-profile-image" alt="user-profile-image">
+                            <div class="avatar-xs p-0 rounded-circle profile-photo-edit">
+                                <input type="file" class="profile-img-file-input" id="profile-img-file-input" name="ProfilePhoto" required>
+                                <label for="profile-img-file-input" class="profile-photo-edit avatar-xs">
+                                    <span class="avatar-title rounded-circle bg-light text-body">
+                                        <i class="mdi mdi-camera"></i>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                        <h5 class="fs-16 mb-1">Seleccione una foto de perfil</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xxl-9">
+            <div class="card mt-xxl-n5">
+                <div class="card-body p-4">
+                    <div class="tab-content">
+                        <div class="tab-pane active" id="personalDetails" role="tabpanel">
+                            <div class="row">
+                                
+                                <div class="col-lg-4">
+                                    <div class="mb-3">
+                                        <label for="profileSelect" class="form-label">Seleccione el perfil</label>
+                                        <select class="form-control" id="profileSelect" name="UserProfileid" data-choices data-choices-sorting-false required>
+                                            <option value="">Seleccione...</option>
+                                            @foreach (var profile in Model.Profiles)
+                                            {
+                                                <option value="@profile.ProfileId">@profile.ProfileName</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-8" id="doctorSelectContainer" style="display: none;">
+                                    <div class="mb-3">
+                                        <label for="doctorSelect" class="form-label">Seleccione el doctor al cual asignar el asistente</label>
+                                        <select class="form-control" id="doctorSelect" data-choices data-choices-removeItem multiple>
+                                            @foreach (var medic in Model.Users)
+                                            {
+                                                <option value="@medic.UsersId">Dr(a): @medic.UsersNames @medic.UsersSurcenames (@medic.UsersSpeciality?.SpecialityName)</option>
+                                            }
+                                        </select>
+                                        <input type="hidden" id="selectedDoctorIds" name="selectedDoctorIds">
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-4">
+                                    <div class="mb-3">
+                                        <label for="documentNumberInput" class="form-label">Número de documento</label>
+                                        <input type="text" class="form-control" name="UserDocumentNumber" placeholder="1759999999" required>
+                                        <div class="invalid-feedback">POR FAVOR ESTE CAMPO ES REQUERIDO</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-4">
+                                    <div class="mb-3">
+                                        <label for="firstnameInput" class="form-label">Nombres</label>
+                                        <input type="text" class="form-control" name="UserNames" placeholder="Ingrese sus nombres" required>
+                                        <div class="invalid-feedback">POR FAVOR ESTE CAMPO ES REQUERIDO</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-4">
+                                    <div class="mb-3">
+                                        <label for="lastnameInput" class="form-label">Apellidos</label>
+                                        <input type="text" class="form-control" name="UserSurnames" placeholder="Ingrese sus apellidos" required>
+                                        <div class="invalid-feedback">POR FAVOR ESTE CAMPO ES REQUERIDO</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-12">
+                                    <div class="mb-3">
+                                        <label for="addressInput" class="form-label">Dirección</label>
+                                        <div class="input-group">
+                                            <input type="text" id="addressInput" class="form-control" name="UserAddress" placeholder="Escribe una dirección" required>
+                                            <button class="btn btn-outline-success" type="button" id="mapButton"><i class="mdi mdi-map-marker"></i></button>
+                                            <div class="invalid-feedback">POR FAVOR ESTE CAMPO ES REQUERIDO</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">Código del Senecyt</label>
+                                        <input type="text" class="form-control" name="UserSenecytcode" placeholder="Código Senecyt" required>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">Número de teléfono</label>
+                                        <input type="text" class="form-control" name="UserPhone" placeholder="099..." required>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-control" name="UserEmail" placeholder="Enter your email" required>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">Especialidad</label>
+                                        <select class="form-control" name="UserSpecialtyid" data-choices required>
+                                            @foreach (var spec in Model.Specialties)
+                                            {
+                                                <option value="@spec.SpecialityId">@spec.SpecialityName</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">País</label>
+                                        <select class="form-control" name="UserCountryid" data-choices required>
+                                            @foreach (var country in Model.Countries)
+                                            {
+                                                <option value="@country.CountryId">@country.CountryNationality</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">Log-in</label>
+                                        <input type="text" class="form-control" name="UserLogin" placeholder="nickname" required>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">Contraseña</label>
+                                        <input type="password" class="form-control" name="UserPassword" placeholder="********" required>
+                                    </div>
+                                </div>
+
+                                <div class="divider-with-text">
+                                    <span>Taxo Parameter Settings</span>
+                                </div>
+
+                                <div class="col-lg-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Nombre del establecimiento</label>
+                                        <select class="form-control" name="UserEstablishmentId" data-choices required>
+                                            <option value="">Seleccione...</option>
+                                            @foreach (var establishment in Model.Establishments)
+                                            {
+                                                <option value="@establishment.EstablishmentId">@establishment.EstablishmentName</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-3">
+                                    <div class="mb-3">
+                                        <label class="form-label">% Impuestos</label>
+                                        <select class="form-control" name="UserVatpercentageid" data-choices required>
+                                            @foreach (var percentage in Model.VatBillings)
+                                            {
+                                                <option value="@percentage.VatbillingId">@percentage.VatbillingPercentage %</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-3">
+                                    <div class="mb-3">
+                                        <label class="form-label">Intervalo (Minutos)</label>
+                                        <input type="number" class="form-control" name="AppointmentInterval" placeholder="60" required>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">X-KEY TAXO</label>
+                                        <input type="text" class="form-control" name="UserXkeytaxo" required>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">X-PASS TAXO</label>
+                                        <input type="text" class="form-control" name="UserXpasstaxo" required>
+                                    </div>
+                                </div>
+
+                                <div class="divider-with-text">
+                                    <span>Settings Office Hours</span>
+                                </div>
+
+                                <div class="col-lg-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Hora de inicio</label>
+                                        <input class="form-control" type="time" name="StartTime" required>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Hora final</label>
+                                        <input class="form-control" type="time" name="EndTime" required>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-12">
+                                    <div class="mb-3">
+                                        <label class="form-label">Descripción del doctor</label>
+                                        <textarea class="form-control" name="UserDescription" rows="3" required></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-12">
+                                    <div class="hstack gap-2 justify-content-end">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="mdi mdi-account-check"></i> Crear Usuario
+                                        </button>
+                                        <a href="@Url.Action("UserList", "Users")" class="btn btn-soft-secondary">
+                                            <i class="mdi mdi-close"></i> Cancelar
+                                        </a>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+        // Lógica de Perfil e Imagen (Usando la misma estructura de Velzon)
+        const profileSelect = document.getElementById("profileSelect");
+        const doctorSelectContainer = document.getElementById("doctorSelectContainer");
+        const doctorSelect = document.getElementById('doctorSelect');
+        const selectedDoctorIdsInput = document.getElementById('selectedDoctorIds');
+        const imgInput = document.getElementById('profile-img-file-input');
+        const imgPreview = document.getElementById('user-img-preview');
+
+        // Preview de imagen
+        imgInput.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => imgPreview.src = e.target.result;
+        reader.readAsDataURL(this.files[0]);
+        }
+        });
+
+        // Toggle doctores
+        profileSelect.addEventListener("change", function () {
+        doctorSelectContainer.style.display = (this.value === "3") ? "block" : "none";
+        });
+
+        // Actualizar IDs ocultos
+        doctorSelect.addEventListener('change', function () {
+        const values = Array.from(this.selectedOptions).map(opt => opt.value);
+        selectedDoctorIdsInput.value = values.join(',');
+        });
+
+        // Validación nativa de Velzon
+        const forms = document.querySelectorAll('.needs-validation');
+        Array.prototype.slice.call(forms).forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+        if (!form.checkValidity()) {
+        event.preventDefault();
+        event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+        }, false);
+        });
+        });
+    </script>
+
+    @if (!string.IsNullOrEmpty(successMessage) || !string.IsNullOrEmpty(errorMessage))
+    {
+        <script>
+            Swal.fire({
+            title: '@(string.IsNullOrEmpty(successMessage) ? "Error" : "¡Completado!")',
+            text: '@Html.Raw(string.IsNullOrEmpty(successMessage) ? errorMessage : successMessage)',
+            icon: '@(string.IsNullOrEmpty(successMessage) ? "error" : "success")',
+            confirmButtonClass: 'btn btn-primary w-xs mt-2',
+            buttonsStyling: false
+            });
+        </script>
+    }
+}

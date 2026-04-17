@@ -1,0 +1,140 @@
+﻿@model List<ExpertMed.Models.EstablishmentDto>
+
+@{
+    ViewData["Title"] = "Listado de Establecimientos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var successMessage = TempData["SuccessMessage"] as string;
+    var errorMessage = TempData["ErrorMessage"] as string;
+}
+
+@section styles {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.2.9/css/responsive.bootstrap.min.css" />
+}
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-header d-flex align-items-center">
+                <h5 class="card-title mb-0 flex-grow-1"><i class="mdi mdi-office-building shadow-sm"></i> Establecimientos Registrados</h5>
+                <div class="flex-shrink-0">
+                    <a href="@Url.Action("CreateEstablishment", "Establishment")" class="btn btn-primary btn-sm">
+                        <i class="mdi mdi-plus-circle-outline align-middle me-1"></i> Nuevo Establecimiento
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <table id="establishments-table" class="table nowrap dt-responsive align-middle table-hover table-bordered" style="width:100%">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center">#</th>
+                            <th>Establecimiento</th>
+                            <th>Dirección</th>
+                            <th class="text-center">P. Emisión</th>
+                            <th class="text-center">P. Venta</th>
+                            <th class="text-center">Secuencial</th>
+                            <th class="text-center">Logo</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            int i = 1;
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="text-center fw-bold">@i</td>
+                                    <td>
+                                        <div class="fw-medium text-primary">@item.Name</div>
+                                    </td>
+                                    <td class="text-wrap" style="max-width: 200px;">@(item.Address ?? "-")</td>
+                                    <td class="text-center"><span class="badge bg-light text-body border">@(item.EmissionPoint ?? "-")</span></td>
+                                    <td class="text-center"><span class="badge bg-light text-body border">@(item.PointOfSale ?? "-")</span></td>
+                                    <td class="text-center fw-medium text-muted">@(item.SequentialBilling?.ToString() ?? "-")</td>
+                                    <td class="text-center">
+                                        @if (item.Logo != null && item.Logo.Length > 0)
+                                        {
+                                            var base64Logo = Convert.ToBase64String(item.Logo);
+                                            <img src="data:image/png;base64,@base64Logo" alt="Logo" class="avatar-xs rounded shadow-sm object-cover" />
+                                        }
+                                        else
+                                        {
+                                            <div class="avatar-xs mx-auto">
+                                                <div class="avatar-title rounded bg-soft-light text-muted">
+                                                    <i class="mdi mdi-image-off-outline"></i>
+                                                </div>
+                                            </div>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="@Url.Action("UpdateEstablishment", "Establishment", new { id = item.Id })"
+                                               class="btn btn-soft-info btn-sm"
+                                               data-bs-toggle="tooltip"
+                                               title="Editar / Revisar">
+                                            <i class="mdi mdi-pencil-outline fs-14"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                i++;
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+        // Inicializar DataTable en Español
+        $('#establishments-table').DataTable({
+        "language": {
+        "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/Spanish.json"
+        },
+        "pagingType": "full_numbers",
+        "drawCallback": function () {
+        // Activar tooltips de Bootstrap
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+        }
+        });
+        });
+    </script>
+
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <script>
+            Swal.fire({
+            title: '¡Éxito!',
+            text: '@successMessage',
+            icon: 'success',
+            confirmButtonClass: 'btn btn-primary w-xs mt-2',
+            buttonsStyling: false,
+            timer: 3000
+            });
+        </script>
+    }
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <script>
+            Swal.fire({
+            title: 'Error',
+            text: '@errorMessage',
+            icon: 'error',
+            confirmButtonClass: 'btn btn-danger w-xs mt-2',
+            buttonsStyling: false
+            });
+        </script>
+    }
+}

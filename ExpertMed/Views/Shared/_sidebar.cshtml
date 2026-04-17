@@ -1,0 +1,124 @@
+﻿@using Microsoft.AspNetCore.Http
+@{
+    // Extracción de datos de sesión
+    var perfilId = ViewContext.HttpContext.Session.GetInt32("PerfilId");
+    var fotoPerfilBase64 = ViewContext.HttpContext.Session.GetString("UsuarioFotoPerfil");
+    var rutaImagenPorDefecto = Url.Content("~/assets/images/users/multi-user.jpg");
+    var establecimientoId = ViewContext.HttpContext.Session.GetInt32("UsuarioEstablecimientoId");
+
+    string fotoPerfilSrc = string.IsNullOrEmpty(fotoPerfilBase64)
+        ? rutaImagenPorDefecto
+        : $"data:image/jpeg;base64,{fotoPerfilBase64}";
+
+
+    // Lógica de permisos simplificada
+    bool esAdmin = (perfilId == 1 || perfilId == 4);
+    bool esMedico = (perfilId == 2);
+    bool esRecepcion = (perfilId == 3);
+}
+
+<div class="app-menu navbar-menu">
+    <div class="navbar-brand-box">
+        <a href="@Url.Action("Index", "Home")" class="logo logo-dark">
+            <span class="logo-sm"><img src="~/assets/images/LogoAzulE.png" alt="" height="22"></span>
+            <span class="logo-lg"><img src="~/assets/images/LogoLogin.png" alt="" height="100"></span>
+        </a>
+        <button type="button" class="btn btn-sm p-0 fs-20 header-item float-end btn-vertical-sm-hover" id="vertical-hover">
+            <i class="mdi mdi-record-circle-outline"></i>
+        </button>
+    </div>
+
+    <div id="scrollbar">
+        <div class="container-fluid">
+            <div id="two-column-menu"></div>
+            <ul class="navbar-nav" id="navbar-nav">
+                <li class="menu-title"><span data-key="t-menu">Menu Principal</span></li>
+
+                @* --- INICIO (Admin y Especiales) --- *@
+                @if (esAdmin)
+                {
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarEstablecimientos" data-bs-toggle="collapse" role="button">
+                            <i class="mdi mdi-hospital-building"></i> <span>Gestion de Establecimientos</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarEstablecimientos">
+                            <ul class="nav nav-sm flex-column">
+                                @if (perfilId == 4) // Solo editar para perfil Gestión
+                                {
+                                    <li class="nav-item"><a href="@Url.Action("UpdateEstablishment", "Establisment", new { id = establecimientoId })" class="nav-link"><i class="mdi mdi-clipboard-list-outline"></i> Editar Establecimiento</a></li>
+                                }
+                                else // Admin completo
+                                {
+                                    <li class="nav-item"><a href="@Url.Action("CreateEstablishment", "Establishment")" class="nav-link"><i class="mdi mdi-plus-box-outline"></i> Crear Establecimiento</a></li>
+                                    <li class="nav-item"><a href="@Url.Action("ListEstablishment", "Establishment")" class="nav-link"><i class="mdi mdi-clipboard-list-outline"></i> Listado Establecimientos</a></li>
+                                }
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="@Url.Action("Index", "Home")">
+                            <i class="mdi mdi-speedometer"></i> <span data-key="t-dashboards">Inicio</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarUsers" data-bs-toggle="collapse" role="button">
+                            <i class="mdi mdi-account-group"></i> <span>Usuarios</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarUsers">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item"><a href="@Url.Action("UserList", "Users")" class="nav-link">Listado de usuarios</a></li>
+                                <li class="nav-item"><a href="@Url.Action("NewUser", "Users")" class="nav-link">Crear nuevo usuario</a></li>
+                            </ul>
+                        </div>
+                    </li>
+                }
+
+                @* --- PACIENTES (Todos los perfiles) --- *@
+                <li class="nav-item">
+                    <a class="nav-link menu-link" href="#sidebarPatients" data-bs-toggle="collapse" role="button">
+                        <i class="mdi mdi-account-heart"></i> <span>Pacientes</span>
+                    </a>
+                    <div class="collapse menu-dropdown" id="sidebarPatients">
+                        <ul class="nav nav-sm flex-column">
+                            <li class="nav-item"><a href="@Url.Action("PatientList", "Patient")" class="nav-link">Listado de pacientes</a></li>
+                            <li class="nav-item"><a href="@Url.Action("NewPatient", "Patient")" class="nav-link">Nuevo paciente</a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                @* --- AGENDA (Todos los perfiles) --- *@
+                <li class="nav-item">
+                    <a class="nav-link menu-link" href="#sidebarAppointment" data-bs-toggle="collapse" role="button">
+                        <i class="mdi mdi-calendar-check"></i> <span>Agenda</span>
+                    </a>
+                    <div class="collapse menu-dropdown" id="sidebarAppointment">
+                        <ul class="nav nav-sm flex-column">
+                            <li class="nav-item"><a href="@Url.Action("AppointmentList", "Appointment")" class="nav-link">Listado de Citas</a></li>
+                            <li class="nav-item"><a href="@Url.Action("PatientList", "Patient")" class="nav-link">Crear nueva Cita</a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                @* --- CONSULTA MÉDICA (Solo Admin y Médicos) --- *@
+                @if (esAdmin || esMedico)
+                {
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarConsultation" data-bs-toggle="collapse" role="button">
+                            <i class="mdi mdi-clipboard-pulse"></i> <span>Consulta Médica</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarConsultation">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item"><a href="@Url.Action("ConsultationList", "Consultation")" class="nav-link">Lista de consultas</a></li>
+                                <li class="nav-item"><a href="@Url.Action("AppointmentList", "Appointment")" class="nav-link">Nueva consulta</a></li>
+                            </ul>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="sidebar-background"></div>
+</div>
+<div class="vertical-overlay"></div>
