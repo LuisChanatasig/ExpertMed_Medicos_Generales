@@ -1688,7 +1688,7 @@ namespace ExpertMed.Controllers
                             table.Cell().MinHeight(20).BorderRight(2).BorderBottom(2).BorderTop(2).BorderColor("#808080").Background("#FFFFFF")
                                 .Text("").FontSize(7).AlignCenter();
                             table.Cell().MinHeight(15).BorderLeft(2).BorderRight(1).BorderTop(2).BorderBottom(2).BorderColor("#808080").Background("#FFFFFF")
-                          .Text("").FontSize(8).AlignCenter();
+                                .Text("").FontSize(8).AlignCenter();
 
                             table.Cell().MinHeight(15).BorderTop(2).BorderBottom(2).BorderRight(2).BorderColor("#808080").Background("#FFFFFF")
                                 .Text("").FontSize(7).AlignCenter();
@@ -1704,7 +1704,7 @@ namespace ExpertMed.Controllers
                             table.Cell().MinHeight(20).BorderRight(2).BorderBottom(2).BorderTop(2).BorderColor("#808080").Background("#FFFFFF")
                                 .Text("").FontSize(7).AlignCenter();
                             table.Cell().MinHeight(15).BorderLeft(2).BorderRight(1).BorderTop(2).BorderBottom(2).BorderColor("#808080").Background("#FFFFFF")
-                          .Text("").FontSize(8).AlignCenter();
+                                .Text("").FontSize(8).AlignCenter();
 
                             table.Cell().MinHeight(15).BorderTop(2).BorderBottom(2).BorderRight(2).BorderColor("#808080").Background("#FFFFFF")
                                 .Text("").FontSize(7).AlignCenter();
@@ -1720,7 +1720,7 @@ namespace ExpertMed.Controllers
                             table.Cell().MinHeight(20).BorderRight(2).BorderBottom(2).BorderTop(2).BorderColor("#808080").Background("#FFFFFF")
                                 .Text("").FontSize(7).AlignCenter();
                             table.Cell().MinHeight(15).BorderLeft(2).BorderRight(1).BorderTop(2).BorderBottom(2).BorderColor("#808080").Background("#FFFFFF")
-                          .Text("").FontSize(8).AlignCenter();
+                                .Text("").FontSize(8).AlignCenter();
 
                             table.Cell().MinHeight(15).BorderTop(2).BorderBottom(2).BorderRight(2).BorderColor("#808080").Background("#FFFFFF")
                                 .Text("").FontSize(7).AlignCenter();
@@ -1736,7 +1736,7 @@ namespace ExpertMed.Controllers
                             table.Cell().MinHeight(20).BorderRight(2).BorderBottom(2).BorderTop(2).BorderColor("#808080").Background("#FFFFFF")
                                 .Text("").FontSize(7).AlignCenter();
                             table.Cell().MinHeight(15).BorderLeft(2).BorderRight(1).BorderTop(2).BorderBottom(2).BorderColor("#808080").Background("#FFFFFF")
-                          .Text("").FontSize(8).AlignCenter();
+                                .Text("").FontSize(8).AlignCenter();
 
                             table.Cell().MinHeight(15).BorderTop(2).BorderBottom(2).BorderRight(2).BorderColor("#808080").Background("#FFFFFF")
                                 .Text("").FontSize(7).AlignCenter();
@@ -1752,7 +1752,7 @@ namespace ExpertMed.Controllers
                             table.Cell().MinHeight(20).BorderRight(2).BorderBottom(2).BorderTop(2).BorderColor("#808080").Background("#FFFFFF")
                                 .Text("").FontSize(7).AlignCenter();
                             table.Cell().MinHeight(15).BorderLeft(2).BorderRight(1).BorderTop(2).BorderBottom(2).BorderColor("#808080").Background("#FFFFFF")
-                          .Text("").FontSize(8).AlignCenter();
+                                .Text("").FontSize(8).AlignCenter();
 
                             table.Cell().MinHeight(15).BorderTop(2).BorderBottom(2).BorderRight(2).BorderColor("#808080").Background("#FFFFFF")
                                 .Text("").FontSize(7).AlignCenter();
@@ -1768,7 +1768,7 @@ namespace ExpertMed.Controllers
                             table.Cell().MinHeight(20).BorderRight(2).BorderBottom(2).BorderTop(2).BorderColor("#808080").Background("#FFFFFF")
                                 .Text("").FontSize(7).AlignCenter();
                             table.Cell().MinHeight(15).BorderLeft(2).BorderRight(1).BorderTop(2).BorderBottom(2).BorderColor("#808080").Background("#FFFFFF")
-                          .Text("").FontSize(8).AlignCenter();
+                                .Text("").FontSize(8).AlignCenter();
 
                             table.Cell().MinHeight(15).BorderTop(2).BorderBottom(2).BorderRight(2).BorderColor("#808080").Background("#FFFFFF")
                                 .Text("").FontSize(7).AlignCenter();

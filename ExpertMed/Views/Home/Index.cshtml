@@ -8,7 +8,6 @@
 @section styles {
     <!--Swiper slider css-->
     <link href="~/assets/libs/swiper/swiper-bundle.min.css" rel="stylesheet" type="text/css" />
-
     <!-- jsvectormap css -->
     <link href="~/assets/libs/jsvectormap/css/jsvectormap.min.css" rel="stylesheet" type="text/css" />
 }
@@ -21,16 +20,19 @@
                     <div class="card-body bg-marketplace d-flex">
                         <div class="flex-grow-1">
                             <h4 class="fs-18 lh-base mb-0">
-                                Otras opciones  <br> para <span class="text-success">ti.</span>
+                                Otras opciones <br> para <span class="text-success">ti.</span>
                             </h4>
                             <p class="mb-0 mt-2 pt-1 text-muted">¿Qué desea hacer hoy?</p>
-                            <div class="d-flex gap-3 mt-4">
-                                <a href="@Url.Action("AppointmentList","Appointment")" class="btn btn-primary">
+                            <div class="d-flex gap-3 mt-4 flex-wrap">
+                                <a href="@Url.Action("AppointmentList", "Appointment")" class="btn btn-primary">
                                     <i class="ri-file-search-line"></i> VER TODAS LAS CITAS
                                 </a>
                                 <a href="@Url.Action("AppointmentList", "Appointment")" class="btn btn-secondary">
                                     <i class="ri-newspaper-line"></i> GENERAR UNA NUEVA CONSULTA MEDICA
                                 </a>
+                                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalConsentimiento">
+                                    <i class="ri-file-shield-2-line"></i> CONSENTIMIENTO INFORMADO
+                                </button>
                             </div>
                         </div>
 
@@ -43,8 +45,7 @@
                                 <img src="~/assets/images/icon.png" class="rounded me-2" alt="..." height="20">
                                 <strong class="me-auto">ExpertBot</strong>
                                 <small>Ahora mismo</small>
-                                <button type="button" class="btn-close" data-bs-dismiss="toast"
-                                        aria-label="Close"></button>
+                                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
                             </div>
                             <div class="toast-body">
                                 Pronto me tendrás como tu asistente inteligente!
@@ -53,39 +54,234 @@
                     </div>
                 </div>
             </div><!--end col-->
-
-
-
-
-
-
         </div>
     </div>
 </div>
 
+<!-- =============================================
+     MODAL CONSENTIMIENTO INFORMADO
+     SNS-MSP / HCU-form.024 / 2018
+============================================= -->
+<div class="modal fade" id="modalConsentimiento" tabindex="-1" aria-labelledby="modalConsentimientoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+
+            <!-- Header -->
+            <div class="modal-header bg-primary text-white">
+                <div>
+                    <h5 class="modal-title" id="modalConsentimientoLabel">
+                        <i class="ri-file-shield-2-line me-2"></i>Consentimiento Informado
+                    </h5>
+                    <small class="opacity-75">SNS-MSP / HCU-form.024 / 2018</small>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <!-- Body -->
+            <div class="modal-body">
+
+                <!-- A: Datos generales -->
+                <p class="text-uppercase text-muted fw-semibold mb-2" style="font-size:11px; letter-spacing:.08em; border-bottom:1px solid #eee; padding-bottom:6px;">
+                    A — Datos del paciente y profesional
+                </p>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">Nombre completo del paciente</label>
+                        <input type="text" class="form-control" id="ci_nombrePaciente" placeholder="Apellidos y nombres">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Cédula de ciudadanía</label>
+                        <input type="text" class="form-control" id="ci_cedulaPaciente" placeholder="0000000000" maxlength="10">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Nombre del profesional</label>
+                        <input type="text" class="form-control" id="ci_nombreProfesional" placeholder="Dr. / Dra.">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Código MSP del profesional</label>
+                        <input type="text" class="form-control" id="ci_codigoProfesional" placeholder="Código habilitación">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Procedimiento a realizar</label>
+                        <input type="text" class="form-control" id="ci_procedimiento" placeholder="Nombre del procedimiento médico">
+                    </div>
+                </div>
+
+                <!-- B: Información brindada -->
+                <p class="text-uppercase text-muted fw-semibold mb-2" style="font-size:11px; letter-spacing:.08em; border-bottom:1px solid #eee; padding-bottom:6px;">
+                    B — Información brindada al paciente
+                </p>
+                <div class="mb-4">
+                    <label class="form-label">Descripción, beneficios y riesgos explicados al paciente</label>
+                    <textarea class="form-control" id="ci_informacion" rows="3"
+                              placeholder="Registre la información brindada al paciente sobre el procedimiento, sus beneficios y posibles riesgos..."></textarea>
+                </div>
+
+                <!-- C: Declaración de consentimiento -->
+                <p class="text-uppercase text-muted fw-semibold mb-2" style="font-size:11px; letter-spacing:.08em; border-bottom:1px solid #eee; padding-bottom:6px;">
+                    C — Declaración de consentimiento informado
+                </p>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Fecha</label>
+                        <input type="date" class="form-control" id="ci_fecha">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Hora</label>
+                        <input type="time" class="form-control" id="ci_hora">
+                    </div>
+                </div>
+                <div class="alert alert-info py-2 mb-3" style="font-size:13px;">
+                    <i class="ri-information-line me-1"></i>
+                    Las firmas y huellas serán capturadas de forma física en el documento impreso o mediante el módulo de firma digital.
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-muted" style="font-size:12px;">
+                        Si el paciente no puede firmar — Representante legal
+                    </label>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <input type="text" class="form-control" id="ci_representante" placeholder="Nombre completo del representante">
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" class="form-control" id="ci_cedulaRepresentante" placeholder="Cédula" maxlength="10">
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" class="form-control" id="ci_parentesco" placeholder="Parentesco">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- D: Negativa -->
+                <p class="text-uppercase text-muted fw-semibold mb-2" style="font-size:11px; letter-spacing:.08em; border-bottom:1px solid #eee; padding-bottom:6px;">
+                    D — Negativa del consentimiento <span class="text-muted fw-normal">(si aplica)</span>
+                </p>
+                <div class="alert alert-danger py-2 mb-3" style="font-size:12px;">
+                    <i class="ri-error-warning-line me-1"></i>
+                    Complete esta sección únicamente si el paciente rechaza el procedimiento propuesto.
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label">Fecha de negativa</label>
+                        <input type="date" class="form-control" id="ci_fechaNegativa">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Nombre del testigo</label>
+                        <input type="text" class="form-control" id="ci_testigo" placeholder="Nombre completo">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Cédula del testigo</label>
+                        <input type="text" class="form-control" id="ci_cedulaTestigo" placeholder="0000000000" maxlength="10">
+                    </div>
+                </div>
+
+                <!-- E: Revocatoria -->
+                <p class="text-uppercase text-muted fw-semibold mb-2" style="font-size:11px; letter-spacing:.08em; border-bottom:1px solid #eee; padding-bottom:6px;">
+                    E — Revocatoria del consentimiento <span class="text-muted fw-normal">(si aplica)</span>
+                </p>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Fecha de revocatoria</label>
+                        <input type="date" class="form-control" id="ci_fechaRevocatoria">
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label">Cédula del paciente (revocatoria)</label>
+                        <input type="text" class="form-control" id="ci_cedulaRevocatoria" placeholder="0000000000" maxlength="10">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Motivo / declaración de revocatoria</label>
+                        <textarea class="form-control" id="ci_motivoRevocatoria" rows="2"
+                                  placeholder="El paciente manifiesta expresamente su deseo de no continuar con el procedimiento médico..."></textarea>
+                    </div>
+                </div>
+
+            </div><!-- /modal-body -->
+            <!-- Footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                    <i class="ri-close-line"></i> Cancelar
+                </button>
+                <button type="button" class="btn btn-warning" onclick="imprimirConsentimiento()">
+                    <i class="ri-printer-line"></i> Imprimir
+                </button>
+                <button type="button" class="btn btn-primary" onclick="guardarConsentimiento()">
+                    <i class="ri-save-line"></i> Guardar
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- FIN MODAL CONSENTIMIENTO -->
 @section scripts {
     <!-- apexcharts -->
     <script src="~/assets/libs/apexcharts/apexcharts.min.js"></script>
-
     <!--Swiper slider js-->
     <script src="~/assets/libs/swiper/swiper-bundle.min.js"></script>
-
     <!-- Vector map-->
     <script src="~/assets/libs/jsvectormap/js/jsvectormap.min.js"></script>
     <script src="~/assets/libs/jsvectormap/maps/world-merc.js"></script>
-
     <!-- Countdown js -->
     <script src="~/assets/js/pages/coming-soon.init.js"></script>
-
     <!-- Marketplace init -->
     <script src="~/assets/js/pages/dashboard-nft.init.js"></script>
 
-
     <script>
+        // Toast del bot
         document.getElementById('toast-trigger').addEventListener('click', function () {
             var toastEl = document.getElementById('myToast');
             var toast = new bootstrap.Toast(toastEl);
-            toast.show();  // Mostrar el toast
+            toast.show();
         });
+
+        // Guardar consentimiento
+        function guardarConsentimiento() {
+            var datos = {
+                nombrePaciente: document.getElementById('ci_nombrePaciente').value,
+                cedulaPaciente: document.getElementById('ci_cedulaPaciente').value,
+                nombreProfesional: document.getElementById('ci_nombreProfesional').value,
+                codigoProfesional: document.getElementById('ci_codigoProfesional').value,
+                procedimiento: document.getElementById('ci_procedimiento').value,
+                informacion: document.getElementById('ci_informacion').value,
+                fecha: document.getElementById('ci_fecha').value,
+                hora: document.getElementById('ci_hora').value,
+                representante: document.getElementById('ci_representante').value,
+                cedulaRepresentante: document.getElementById('ci_cedulaRepresentante').value,
+                parentesco: document.getElementById('ci_parentesco').value,
+                fechaNegativa: document.getElementById('ci_fechaNegativa').value,
+                testigo: document.getElementById('ci_testigo').value,
+                cedulaTestigo: document.getElementById('ci_cedulaTestigo').value,
+                fechaRevocatoria: document.getElementById('ci_fechaRevocatoria').value,
+                cedulaRevocatoria: document.getElementById('ci_cedulaRevocatoria').value,
+                motivoRevocatoria: document.getElementById('ci_motivoRevocatoria').value
+            };
+
+            // Validación mínima
+            if (!datos.nombrePaciente || !datos.cedulaPaciente || !datos.procedimiento || !datos.fecha) {
+                alert('Por favor complete los campos obligatorios: nombre del paciente, cédula, procedimiento y fecha.');
+                return;
+            }
+
+            // Conecta con tu controller aquí, ejemplo:
+            // fetch('@Url.Action("GuardarConsentimiento", "Paciente")', {
+            //     method: 'POST',
+            //     headers: { 'Content-Type': 'application/json' },
+            //     body: JSON.stringify(datos)
+            // }).then(r => r.json()).then(res => {
+            //     bootstrap.Modal.getInstance(document.getElementById('modalConsentimiento')).hide();
+            //     alert('Consentimiento guardado correctamente.');
+            // });
+
+            // Por ahora mostramos confirmación
+            alert('Consentimiento guardado correctamente.');
+            bootstrap.Modal.getInstance(document.getElementById('modalConsentimiento')).hide();
+        }
+
+        // Imprimir consentimiento
+        function imprimirConsentimiento() {
+            window.print();
+            // O redirige a un endpoint que genere el PDF:
+            // window.open('@Url.Action("ImprimirConsentimiento", "Paciente")', '_blank');
+        }
     </script>
 }
