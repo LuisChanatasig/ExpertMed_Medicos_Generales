@@ -6,9 +6,7 @@
 }
 
 @section styles {
-    <!--Swiper slider css-->
     <link href="~/assets/libs/swiper/swiper-bundle.min.css" rel="stylesheet" type="text/css" />
-    <!-- jsvectormap css -->
     <link href="~/assets/libs/jsvectormap/css/jsvectormap.min.css" rel="stylesheet" type="text/css" />
 }
 
@@ -35,10 +33,8 @@
                                 </button>
                             </div>
                         </div>
-
                         <img src="~/assets/images/ExpermedBotGif.gif" alt="Imagen" style="height: 80px;"
                              class="img-fluid" id="toast-trigger" role="button">
-                        <!-- Toast (oculto inicialmente) -->
                         <div class="toast position-absolute top-0 end-0 m-4" role="alert" aria-live="assertive"
                              aria-atomic="true" id="myToast">
                             <div class="toast-header">
@@ -53,7 +49,7 @@
                         </div>
                     </div>
                 </div>
-            </div><!--end col-->
+            </div>
         </div>
     </div>
 </div>
@@ -153,45 +149,59 @@
                 </div>
 
                 <!-- D: Negativa -->
-                <p class="text-uppercase text-muted fw-semibold mb-2" style="font-size:11px; letter-spacing:.08em; border-bottom:1px solid #eee; padding-bottom:6px;">
-                    D — Negativa del consentimiento <span class="text-muted fw-normal">(si aplica)</span>
-                </p>
-                <div class="alert alert-danger py-2 mb-3" style="font-size:12px;">
-                    <i class="ri-error-warning-line me-1"></i>
-                    Complete esta sección únicamente si el paciente rechaza el procedimiento propuesto.
+                <div class="d-flex align-items-center mb-2" style="border-bottom:1px solid #eee; padding-bottom:6px;">
+                    <p class="text-uppercase text-muted fw-semibold mb-0 flex-grow-1" style="font-size:11px; letter-spacing:.08em;">
+                        D — Negativa del consentimiento
+                    </p>
+                    <div class="form-check form-switch mb-0 ms-3">
+                        <input class="form-check-input" type="checkbox" id="ci_incluirNegativa" onchange="toggleSeccion('negativa', this.checked)">
+                        <label class="form-check-label text-muted" for="ci_incluirNegativa" style="font-size:11px;">Incluir</label>
+                    </div>
                 </div>
-                <div class="row g-3 mb-4">
-                    <div class="col-md-4">
-                        <label class="form-label">Fecha de negativa</label>
-                        <input type="date" class="form-control" id="ci_fechaNegativa">
+
+                <div id="seccionNegativa" style="display:none;">
+                    <div class="alert alert-danger py-2 mb-3" style="font-size:12px;">
+                        <i class="ri-error-warning-line me-1"></i>
+                        Complete esta sección únicamente si el paciente rechaza el procedimiento propuesto.
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Nombre del testigo</label>
-                        <input type="text" class="form-control" id="ci_testigo" placeholder="Nombre completo">
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Cédula del testigo</label>
-                        <input type="text" class="form-control" id="ci_cedulaTestigo" placeholder="0000000000" maxlength="10">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label">Fecha de negativa</label>
+                            <input type="date" class="form-control" id="ci_fechaNegativa">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Nombre del testigo</label>
+                            <input type="text" class="form-control" id="ci_testigo" placeholder="Nombre completo">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Cédula del testigo</label>
+                            <input type="text" class="form-control" id="ci_cedulaTestigo" placeholder="0000000000" maxlength="10">
+                        </div>
                     </div>
                 </div>
 
                 <!-- E: Revocatoria -->
-                <p class="text-uppercase text-muted fw-semibold mb-2" style="font-size:11px; letter-spacing:.08em; border-bottom:1px solid #eee; padding-bottom:6px;">
-                    E — Revocatoria del consentimiento <span class="text-muted fw-normal">(si aplica)</span>
-                </p>
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <label class="form-label">Fecha de revocatoria</label>
-                        <input type="date" class="form-control" id="ci_fechaRevocatoria">
+                <div class="d-flex align-items-center mb-2" style="border-bottom:1px solid #eee; padding-bottom:6px;">
+                    <p class="text-uppercase text-muted fw-semibold mb-0 flex-grow-1" style="font-size:11px; letter-spacing:.08em;">
+                        E — Revocatoria del consentimiento
+                    </p>
+                    <div class="form-check form-switch mb-0 ms-3">
+                        <input class="form-check-input" type="checkbox" id="ci_incluirRevocatoria" onchange="toggleSeccion('revocatoria', this.checked)">
+                        <label class="form-check-label text-muted" for="ci_incluirRevocatoria" style="font-size:11px;">Incluir</label>
                     </div>
-                    <div class="col-md-8">
-                        <label class="form-label">Cédula del paciente (revocatoria)</label>
-                        <input type="text" class="form-control" id="ci_cedulaRevocatoria" placeholder="0000000000" maxlength="10">
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label">Motivo / declaración de revocatoria</label>
-                        <textarea class="form-control" id="ci_motivoRevocatoria" rows="2"
-                                  placeholder="El paciente manifiesta expresamente su deseo de no continuar con el procedimiento médico..."></textarea>
+                </div>
+
+                <div id="seccionRevocatoria" style="display:none;">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Cédula del paciente (revocatoria)</label>
+                            <input type="text" class="form-control" id="ci_cedulaRevocatoria" placeholder="0000000000" maxlength="10">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Motivo / declaración de revocatoria</label>
+                            <textarea class="form-control" id="ci_motivoRevocatoria" rows="2"
+                                      placeholder="El paciente manifiesta expresamente su deseo de no continuar con el procedimiento médico..."></textarea>
+                        </div>
                     </div>
                 </div>
 
@@ -214,74 +224,198 @@
 </div>
 <!-- FIN MODAL CONSENTIMIENTO -->
 @section scripts {
-    <!-- apexcharts -->
     <script src="~/assets/libs/apexcharts/apexcharts.min.js"></script>
-    <!--Swiper slider js-->
     <script src="~/assets/libs/swiper/swiper-bundle.min.js"></script>
-    <!-- Vector map-->
     <script src="~/assets/libs/jsvectormap/js/jsvectormap.min.js"></script>
     <script src="~/assets/libs/jsvectormap/maps/world-merc.js"></script>
-    <!-- Countdown js -->
     <script src="~/assets/js/pages/coming-soon.init.js"></script>
-    <!-- Marketplace init -->
     <script src="~/assets/js/pages/dashboard-nft.init.js"></script>
 
     <script>
-        // Toast del bot
-        document.getElementById('toast-trigger').addEventListener('click', function () {
-            var toastEl = document.getElementById('myToast');
-            var toast = new bootstrap.Toast(toastEl);
-            toast.show();
-        });
+        (() => {
+            const modalElement = document.getElementById('modalConsentimiento');
+            const toastTrigger = document.getElementById('toast-trigger');
+            const toastElement = document.getElementById('myToast');
 
-        // Guardar consentimiento
-        function guardarConsentimiento() {
-            var datos = {
-                nombrePaciente: document.getElementById('ci_nombrePaciente').value,
-                cedulaPaciente: document.getElementById('ci_cedulaPaciente').value,
-                nombreProfesional: document.getElementById('ci_nombreProfesional').value,
-                codigoProfesional: document.getElementById('ci_codigoProfesional').value,
-                procedimiento: document.getElementById('ci_procedimiento').value,
-                informacion: document.getElementById('ci_informacion').value,
-                fecha: document.getElementById('ci_fecha').value,
-                hora: document.getElementById('ci_hora').value,
-                representante: document.getElementById('ci_representante').value,
-                cedulaRepresentante: document.getElementById('ci_cedulaRepresentante').value,
-                parentesco: document.getElementById('ci_parentesco').value,
-                fechaNegativa: document.getElementById('ci_fechaNegativa').value,
-                testigo: document.getElementById('ci_testigo').value,
-                cedulaTestigo: document.getElementById('ci_cedulaTestigo').value,
-                fechaRevocatoria: document.getElementById('ci_fechaRevocatoria').value,
-                cedulaRevocatoria: document.getElementById('ci_cedulaRevocatoria').value,
-                motivoRevocatoria: document.getElementById('ci_motivoRevocatoria').value
-            };
-
-            // Validación mínima
-            if (!datos.nombrePaciente || !datos.cedulaPaciente || !datos.procedimiento || !datos.fecha) {
-                alert('Por favor complete los campos obligatorios: nombre del paciente, cédula, procedimiento y fecha.');
-                return;
+            // =========================
+            // TOAST DEL BOT
+            // =========================
+            if (toastTrigger && toastElement) {
+                toastTrigger.addEventListener('click', function () {
+                    const toast = new bootstrap.Toast(toastElement);
+                    toast.show();
+                });
             }
 
-            // Conecta con tu controller aquí, ejemplo:
-            // fetch('@Url.Action("GuardarConsentimiento", "Paciente")', {
-            //     method: 'POST',
-            //     headers: { 'Content-Type': 'application/json' },
-            //     body: JSON.stringify(datos)
-            // }).then(r => r.json()).then(res => {
-            //     bootstrap.Modal.getInstance(document.getElementById('modalConsentimiento')).hide();
-            //     alert('Consentimiento guardado correctamente.');
-            // });
+            // =========================
+            // TOGGLE SECCIONES OPCIONALES
+            // =========================
+            window.toggleSeccion = function (seccion, visible) {
+                const id = seccion === 'negativa' ? 'seccionNegativa' : 'seccionRevocatoria';
+                const el = document.getElementById(id);
+                if (el) {
+                    el.style.display = visible ? 'block' : 'none';
+                }
+            };
 
-            // Por ahora mostramos confirmación
-            alert('Consentimiento guardado correctamente.');
-            bootstrap.Modal.getInstance(document.getElementById('modalConsentimiento')).hide();
-        }
+            // =========================
+            // HELPERS
+            // =========================
+            function getValue(id) {
+                const el = document.getElementById(id);
+                return el ? el.value.trim() : '';
+            }
 
-        // Imprimir consentimiento
-        function imprimirConsentimiento() {
-            window.print();
-            // O redirige a un endpoint que genere el PDF:
-            // window.open('@Url.Action("ImprimirConsentimiento", "Paciente")', '_blank');
-        }
+            function getChecked(id) {
+                const el = document.getElementById(id);
+                return el ? el.checked : false;
+            }
+
+            function hideConsentModal() {
+                if (!modalElement) return;
+                const modalInstance =
+                    bootstrap.Modal.getInstance(modalElement) ||
+                    new bootstrap.Modal(modalElement);
+                modalInstance.hide();
+            }
+
+            function obtenerDatosConsentimiento() {
+                const nombrePaciente      = getValue('ci_nombrePaciente');
+                const cedulaPaciente      = getValue('ci_cedulaPaciente');
+                const nombreProfesional   = getValue('ci_nombreProfesional');
+                const representante       = getValue('ci_representante');
+                const cedulaRepresentante = getValue('ci_cedulaRepresentante');
+                const parentesco          = getValue('ci_parentesco');
+                const incluirNegativa     = getChecked('ci_incluirNegativa');
+                const incluirRevocatoria  = getChecked('ci_incluirRevocatoria');
+
+                return {
+                    // Datos generales
+                    nombrePaciente:    nombrePaciente,
+                    cedulaPaciente:    cedulaPaciente,
+                    nombreProfesional: nombreProfesional,
+                    codigoProfesional: getValue('ci_codigoProfesional'),
+                    procedimiento:     getValue('ci_procedimiento'),
+                    informacion:       getValue('ci_informacion'),
+                    fecha:             getValue('ci_fecha'),
+                    hora:              getValue('ci_hora'),
+
+                    // Representante
+                    representante:       representante,
+                    cedulaRepresentante: cedulaRepresentante,
+                    parentesco:          parentesco,
+
+                    // Flags de secciones opcionales
+                    incluirNegativa:    incluirNegativa,
+                    incluirRevocatoria: incluirRevocatoria,
+
+                    // Negativa
+                    fechaNegativa: getValue('ci_fechaNegativa'),
+                    testigo:       getValue('ci_testigo'),
+                    cedulaTestigo: getValue('ci_cedulaTestigo'),
+
+                    // Negativa — campos mapeados para plantilla
+                    nombrePacienteNegativa:       nombrePaciente,
+                    cedulaPacienteNegativa:        cedulaPaciente,
+                    nombreProfesionalNegativa:     nombreProfesional,
+                    representanteNegativa:         representante,
+                    cedulaRepresentanteNegativa:   cedulaRepresentante,
+                    parentescoNegativa:            parentesco,
+                    nombreTestigoNegativa:         getValue('ci_testigo'),
+                    cedulaTestigoNegativa:         getValue('ci_cedulaTestigo'),
+
+                    // Revocatoria
+                    cedulaRevocatoria:  getValue('ci_cedulaRevocatoria'),
+                    motivoRevocatoria:  getValue('ci_motivoRevocatoria'),
+
+                    // Revocatoria — campos mapeados para plantilla
+                    nombrePacienteRevocatoria:       nombrePaciente,
+                    cedulaPacienteRevocatoria:        getValue('ci_cedulaRevocatoria') || cedulaPaciente,
+                    nombreProfesionalRevocatoria:     nombreProfesional,
+                    representanteRevocatoria:         representante,
+                    cedulaRepresentanteRevocatoria:   cedulaRepresentante,
+                    parentescoRevocatoria:            parentesco
+                };
+            }
+
+            function validarConsentimiento(datos) {
+                if (!datos.nombrePaciente) {
+                    alert('Debe ingresar el nombre del paciente.');
+                    return false;
+                }
+                if (!datos.cedulaPaciente) {
+                    alert('Debe ingresar la cédula del paciente.');
+                    return false;
+                }
+                if (!datos.nombreProfesional) {
+                    alert('Debe ingresar el nombre del profesional.');
+                    return false;
+                }
+                if (!datos.procedimiento) {
+                    alert('Debe ingresar el procedimiento.');
+                    return false;
+                }
+                if (!datos.fecha) {
+                    alert('Debe ingresar la fecha.');
+                    return false;
+                }
+                return true;
+            }
+
+            // =========================
+            // GUARDAR CONSENTIMIENTO
+            // =========================
+            window.guardarConsentimiento = async function () {
+                const datos = obtenerDatosConsentimiento();
+                if (!validarConsentimiento(datos)) return;
+
+                try {
+                    const response = await fetch('@Url.Action("GuardarConsentimiento", "Home")', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(datos)
+                    });
+
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        throw new Error(errorText || 'No se pudo guardar el consentimiento.');
+                    }
+
+                    alert('Consentimiento guardado correctamente.');
+                    hideConsentModal();
+                } catch (error) {
+                    console.error('Error al guardar consentimiento:', error);
+                    alert('Ocurrió un error al guardar el consentimiento.');
+                }
+            };
+
+            // =========================
+            // IMPRIMIR CONSENTIMIENTO
+            // =========================
+            window.imprimirConsentimiento = async function () {
+                const datos = obtenerDatosConsentimiento();
+                if (!validarConsentimiento(datos)) return;
+
+                try {
+                    const response = await fetch('@Url.Action("ImprimirConsentimiento", "Home")', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(datos)
+                    });
+
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        throw new Error(errorText || 'No se pudo generar el PDF.');
+                    }
+
+                    const blob    = await response.blob();
+                    const fileURL = window.URL.createObjectURL(blob);
+                    window.open(fileURL, '_blank');
+                } catch (error) {
+                    console.error('Error al imprimir consentimiento:', error);
+                    alert('Ocurrió un error al generar el PDF del consentimiento.');
+                }
+            };
+        })();
     </script>
 }
